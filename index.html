@@ -1,0 +1,37 @@
+<!doctype html><html lang="ja" data-zen data-aruku><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DEEPSEEKちゃん</title><meta name="robots" content="noindex"><meta property="og:title" content="DEEPSEEKちゃん"><meta property="og:description" content="指で回して、歩かせて、骨まで見られる 3D"><meta property="og:image" content="https://plarailpapa.github.io/deepseek-chan/og.jpg"><meta property="og:url" content="https://plarailpapa.github.io/deepseek-chan/">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 35%,#f4f8ff 0,#cfe0fb 45%,#8fb0e8 100%);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color:#26345f}
+canvas{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none}
+#yomi{position:fixed;inset:0;display:grid;place-items:center;font-size:15px;padding:0 32px;text-align:center;line-height:1.8}
+#bar{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);display:flex;justify-content:center;width:max-content;max-width:min(94vw,860px);pointer-events:none}#bar[hidden]{display:none}
+#bar button,#tabs button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#ffffffe0;color:#26345f;cursor:pointer;pointer-events:auto;white-space:nowrap;touch-action:manipulation}
+#bar span{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center}#bar span[hidden]{display:none}#kazu{font-style:normal;font-size:13px;padding:6px 12px;border-radius:12px;background:#26345fd9;color:#fff}
+#tabs{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:26px;background:#26345fb3}#tabs button{background:none;color:#fff}
+#bar button[aria-pressed=true]{background:#26345f;color:#fff}#tabs button[aria-pressed=true]{background:#fff;color:#26345f}#bar button:focus-visible,#tabs button:focus-visible{outline:3px solid #7ea2ff}
+#maru{display:none;position:fixed;left:18px;bottom:112px;width:112px;height:112px;border-radius:50%;background:#ffffff40;border:2px solid #ffffffa0;box-sizing:border-box;touch-action:none}#maru b{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#ffffffd9}
+@media (max-width:700px){#bar button,#tabs button{font-size:14px;padding:0 14px}}
+body.umi{background:var(--hai)}
+#cr{position:fixed;left:12px;right:12px;bottom:10px;font-size:11px;text-align:center;color:#26345f;width:max-content;max-width:94vw;margin:auto;padding:3px 10px;border-radius:10px;background:#ffffffb8;box-sizing:border-box}#cr summary{display:none}
+#nameraka{position:fixed;left:12px;top:10px;font-size:13px;padding:3px 10px;border-radius:10px;background:#ffffffb8}
+#nameraka:empty{display:none}
+#annai{position:fixed;left:12px;top:52px;font-size:14px;line-height:1.7;padding:10px 16px;border-radius:14px;background:#ffffffd9;width:250px;box-sizing:border-box}
+@media (max-width:900px){#annai{width:170px;font-size:12px}}
+#serifu{position:fixed;left:50%;top:26px;transform:translateX(-50%);font-size:20px;font-weight:600;padding:12px 26px;border-radius:26px;background:#ffffffe6;max-width:86vw;box-sizing:border-box}#serifu:empty{display:none}
+.sm{display:none}@media (pointer:coarse){.sm{display:inline}.pc{display:none}#maru{display:block;width:104px;height:104px;bottom:calc(134px + env(safe-area-inset-bottom))}#maru b{left:28px;top:28px}
+#tabs{bottom:calc(14px + env(safe-area-inset-bottom))}#bar{left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));transform:none;width:auto;max-width:none;justify-content:flex-start;justify-content:safe center;overflow-x:auto;pointer-events:auto;scrollbar-width:none;touch-action:pan-x}#bar::-webkit-scrollbar{display:none}#bar span{flex-wrap:nowrap;padding:0 14px;flex:none}
+#cr{left:auto;right:10px;width:auto;top:calc(10px + env(safe-area-inset-top));bottom:auto;max-width:78vw;margin:0;text-align:left;font-size:11px;line-height:1.7}#cr summary{display:list-item;min-height:26px;line-height:26px;cursor:pointer}
+#nameraka{position:static;white-space:nowrap}#kazu{white-space:nowrap}#annai{top:calc(12px + env(safe-area-inset-top));width:210px}}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<canvas id="c"></canvas><div id="serifu" role="status"></div><div id="yomi">読み込んでいます…</div>
+<div id="bar" hidden><span data-g="kao"><button data-f="warau">笑う</button><button data-f="egao">にっこり</button><button data-f="bikkuri">びっくり</button><button data-f="wink">ウインク</button><button data-f="kira">キラキラ</button><button data-f="uru">うるうる</button><button data-f="sun">スン</button><button data-f="tere">てれる</button><button data-f="mu">むっ</button><button data-f="hanasu">話す</button><button data-f="furimuku">ふり向く</button></span><span data-g="ugoki" hidden><button data-a="1" aria-pressed="false">自動で歩く</button><button data-t="1" aria-pressed="true">両手を前に</button><button data-t="0" aria-pressed="false">腕をふる</button><button data-h="1" aria-pressed="true">ふつうの速さ</button><button data-h=".25" aria-pressed="false">ゆっくり</button><button data-h="0" aria-pressed="false">止める</button></span><span data-g="mikata" hidden><button data-m="futsu" aria-pressed="true">ふつう</button><button data-m="ami" aria-pressed="false">メッシュ</button><button data-m="hanbun" aria-pressed="false">半分メッシュ</button><button data-m="sukashi" aria-pressed="false">骨を見る</button><button data-m="hone" aria-pressed="false">骨だけ</button><i id="kazu"></i></span><span data-g="shiten" hidden><button data-v="zentai">全身</button><button data-v="mae">前</button><button data-v="waki">横</button><button data-v="usiro">後ろ</button><button data-v="ue">上半身</button><button data-v="kao">顔</button><button data-v="ashi">足もと</button></span></div>
+<div id="tabs"><button data-tab="kao">表情</button><button data-tab="ugoki">歩く</button><button data-tab="mikata">しくみ</button><button data-tab="shiten">視点</button></div><div id="maru" aria-label="指で動かして歩かせる丸"><b></b></div>
+<div id="nameraka"></div>
+<div id="annai"><span class="pc">方向キー（または W A S D）で歩きます。<br>マウスで引っぱると回転、ホイールで拡大、右ボタンで引っぱると移動します。</span><span class="sm">左下の丸を動かすと歩きます。<br>1本指で回転、2本指で拡大と移動ができます。</span></div>
+<details id="cr" open><summary>作者・利用条件</summary>原案「溟月」上善无形さん ／ メイド服 ZipZipPipeさん ／ 三面図 世界猫さん ・ CC BY-NC-SA 4.0（非商用） ／ 歩きの手本 na-bey「gait-motion」(MIT)</details>
+<script>{ // 動かない機種では 理由を出す
+  const dame = t => { const y = document.getElementById('yomi'); if (y) y.textContent = t }, tsukau = window.HTMLScriptElement?.supports?.('importmap') && document.createElement('canvas').getContext('webgl2')
+  if (!tsukau) dame('このブラウザでは表示できません。スマホの基本ソフトを新しくするか、Safari か Chrome で開いてください。')
+  const kikenai = () => dame('うまく読み込めませんでした。電波のよい所で、もう一度開いてください。'); addEventListener('error',e => { if (tsukau) kikenai() },true); addEventListener('unhandledrejection',() => { if (tsukau) kikenai() }) }
+if (matchMedia('(pointer:coarse)').matches) { document.getElementById('cr').open = false; document.querySelector('[data-g=mikata]').append(document.getElementById('nameraka')) }</script>
+<script type="module" src="./ds.js"></script></html>
