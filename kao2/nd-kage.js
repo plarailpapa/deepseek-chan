@@ -1,6 +1,6 @@
 // 影のための面の向き (光用)。形どおりの向きは使わず、区分けごとに手で決める。形は変えない
 // 決まり: ①全部を正面へ ②左右の半分ずつ横へ ③側面をもう少し横へ ④境目をなだらかに ⑤鼻の横・鼻の下だけ小さく足す
-import { curve, haba, muki, komakaku, kyuIma } from './nd-kata.js'
+import { curve, haba, muki, komakaku, kyuIma } from './nd-kata.js?v=20261224b'
 const RAD = Math.PI/180, g = (v,c,w) => Math.exp(-(((v-c)/w)**2)), MAE = new Set(['hitai','hashira','soto','hana','hoho','me','kuchi'])
 export const KAGE = {
   yoko:[[0,0],[.05,9],[.14,12],[.35,18],[.55,26],[.72,37],[.86,51],[1,67]], // 中心 0 〜 輪郭 1 → 横向きの角度 (度)

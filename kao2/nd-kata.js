@@ -11,19 +11,23 @@ export const KATA = {
   yokoZ:[[1.05,.56],[.6,.50],[.25,.56],[0,.62],[-.2,.635],[-.4,.665],[-.6,.73],[-.75,.81],[-.88,.862],[-.96,.893],[-1,.900]], // その輪郭の奥行き
   mannaka:[[1.05,1.03],[.8,1.17],[.6,1.232],[.4,1.245],[.2,1.233],[0,1.222],[-.2,1.214],[-.35,1.209],[-.5,1.203],[-.62,1.190],[-.74,1.158],[-.82,1.140],[-.89,1.100],[-.94,1.045],[-.98,.970],[-1,.900]], // 横顔の線 (鼻と唇を除く)
   marumi:[[1,2.2],[.5,2.5],[.20,4.2],[.0,6.0],[-.16,4.6],[-.42,2.45],[-.62,1.76],[-.85,1.80],[-1,2]], // 顔の前の丸さ (大きいほど平ら)
-  hanaT:[[.02,0],[-.08,.0048],[-.16,.0192],[-.23,.048],[-.29,.088],[-.325,.1056],[-.355,.0864],[-.4,.0224],[-.44,0]], hanaW:[[0,.075],[-.2,.062],[-.33,.056],[-.42,.075]], // 鼻の高さと幅
-  kubomi:{ oku:.118, gashira:.042, gx:.225, gw:.105, tate:.31, x0:.05, x1:.24, katamuki:.12, kado:.112, k0:.52, k1:.86 }, // 目のくぼみ (全体の深さ・目頭の追加・上まぶたを前へ傾ける量・目じりの手前から後ろへ回す量)
+  marumi1:[[1,2.2],[.5,2.25],[.20,2.15],[0,2.10],[-.16,2.05],[-.42,2.0],[-.62,1.76],[-.85,1.80],[-1,2]], // 丸い顔 (marumen = 1)。目の高さも平らにしない (平らだと ドッスンに見える)
+  hanaT:[[.02,0],[-.08,.0048],[-.16,.0192],[-.23,.048],[-.29,.088],[-.325,.1056],[-.355,.0864],[-.4,.0224],[-.44,0]], hanaW:[[0,.075],[-.2,.060],[-.32,.049],[-.42,.072]], // 鼻の高さと幅
+  // 横顔の彫り (hori: 0 = 平ら・1 = 三面図の輪郭どおり)。nebu = 鼻の付け根をへこませる量、hanaT1 = 鼻の高さ、agoB = 口から下を奥へ引く量
+  nebu:[[.50,0],[.36,.018],[.22,.060],[.08,.092],[0,.096],[-.10,.088],[-.15,.074],[-.20,.048],[-.25,.014],[-.29,0]], hanaT1:[[-.13,0],[-.17,.012],[-.20,.030],[-.235,.060],[-.27,.094],[-.305,.122],[-.33,.124],[-.355,.110],[-.395,.082],[-.437,.046],[-.479,.017],[-.53,0]], agoB:[[-.56,0],[-.66,.012],[-.75,.030],[-.83,.034],[-.90,.014],[-.95,0]],
+  kubomi:{ oku:.118, gashira:.042, gx:.225, gw:.105, tate:.31, x0:.05, x1:.24, katamuki:.12, kado:.112, kado1:0, k0:.52, k1:.86 }, // 目のくぼみ (全体の深さ・目頭の追加・上まぶたを前へ傾ける量・目じりの手前から後ろへ回す量)
   kuchibiru:{ dodai:[.012,0,.16,-.600,.14], ue:[.028,0,.082,-.572,.040], shita:[.021,0,.070,-.674,.034], kubomi:[-.010,0,.10,-.748,.030], kado:[-.054,.140,.080,-.608,.095,.24] }, // [前へ出す量, 横の中心, 横の幅, 高さ, たての幅, 外がわの幅]
-  me:{ x:.50, y:0 }, kuchiY:-.625, kuchiW:.125,
+  me:{ x:.50, y:0 }, kuchiY:-.625, kuchiW:.142,
   ago:[[.81,.0,.02],[.785,-.22,.0],[.705,-.43,.03],[.585,-.605,.18],[.430,-.755,.40],[.268,-.868,.625],[.120,-.945,.745],[0,-.980,.770]], // あごの線 (耳の下 → あごの下)。正面の輪郭より内がわ
 }
 const MARU = curve([[0,0],[-.15,.002],[-.30,.010],[-.45,.026],[-.65,.062],[-.8,.095],[-.88,.098],[-.94,.085],[-.985,.04],[-1,0]]); let maruMi = 0
+let horiNow = 0, marumenNow = 0; const smax = (a,b,k) => { const h = Math.max(0,k-Math.abs(a-b))/k; return Math.max(a,b)+h*h*k*.25 }
 const zu = {}, C = (k,y) => (zu[k] ??= curve(KATA[k]))(y)+(k === 'yoko' ? MARU(y)*maruMi : 0)
 export const haba = y => C('yoko',y) // 正面の輪郭の半分の幅
 export const saisho = () => { for (const k in zu) delete zu[k] }
 
 // ---- 頭の丸み ----
-// kyu: 0 = はじめの頭 (低くて後ろへ長い)、1 = 球に近い頭 (標準・12/24 社長の決定)。目から下の顔は変えない
+// kyu: 0 = はじめの頭 (低くて後ろへ長い)、1 = 球に近い頭 (標準)。目から下の顔は変えない
 export const ATAMA = [{ cy:.42, cz:-.22, e:2.25, rx:.945, ry:1.14, mae:1.462, ushiro:.98, sube:.30 },{ cy:.54, cz:-.02, e:2.06, rx:1.03, ry:1.17, mae:1.265, ushiro:1.09, sube:0 }]
 const MOTO = { yoko:KATA.yoko, mannaka:KATA.mannaka }, KYU = { yoko:{ 1.05:.80, .8:.895, .5:.915 }, mannaka:{ 1.05:1.135, .8:1.222, .6:1.247 } } // 額から上だけ置きかえる
 const HC = [0,.42,-.22]; let H = ATAMA[0], HE = H.e, kyuNow = 0
@@ -37,16 +41,19 @@ const wa = (a,y) => { const s = Math.sin(a), c = Math.cos(a), r = HR(s), k = Mat
 
 // ---- 顔の前面: (x,y) → 奥行き ----
 export const men = (x,y) => { x = Math.abs(x)
-  const w = Math.max(.02,C('yoko',y)), zw = C('yokoZ',y), zc = C('mannaka',y), p = C('marumi',y), u = clamp(x/w,0,.9995)
-  let z = zw+(zc-zw)*Math.sqrt(Math.max(0,1-Math.pow(u,p)))
+  const w = Math.max(.02,C('yoko',y)), zw = C('yokoZ',y), zc = C('mannaka',y), p = mix(C('marumi',y),C('marumi1',y),marumenNow), u = clamp(x/w,0,.9995)
+  let z = zw+(zc-zw)*Math.sqrt(Math.max(0,1-Math.pow(u,p)))-(y < -.56 && y > -.95 ? horiNow*C('agoB',y)*smooth(1,.35,u) : 0)
   const up = smooth(.30,.95,y); if (up > 0) z = mix(z,atamaZ(x,y),up)
-  z += C('hanaT',y)*Math.exp(-((x/C('hanaW',y))**2)) // 鼻
+  z += mix(C('hanaT',y),C('hanaT1',y),horiNow)*Math.exp(-((x/C('hanaW',y))**2)) // 鼻
   { const k = KATA.kuchibiru, g = ([a,x0,w,y0,h,so = w]) => a*Math.exp(-(((x-x0)/(x > x0 ? so : w))**2)-((y-y0)/h)**2); for (const n in k) z += g(k[n]) } // 口: 上唇・下唇・その下のくぼみ・口角
   z -= .004*Math.exp(-((x/.16)**2)-((y+.01)/.15)**2) // 鼻の付け根 (まん中だけ)
   z += .014*Math.exp(-(((x-.56)/.26)**2)-((y+.36)/.24)**2) // ほほ
   z += .014*Math.exp(-((x/.13)**2)-((y+.87)/.07)**2) // あご先
-  { const m = KATA.kubomi, b = y-KATA.me.y, w = Math.exp(-((b/m.tate)**4))*smooth(m.x0,m.x1,x); z += w*(m.katamuki*b-m.oku-m.kado*smooth(m.k0,m.k1,x)-m.gashira*Math.exp(-(((x-m.gx)/m.gw)**2))) } // 目は鼻の付け根より奥へ。目頭をいちばん深く、まん中は丸く前へ (眼球を包む)
+  { const m = KATA.kubomi, b = y-KATA.me.y, w = Math.exp(-((b/m.tate)**4))*smooth(m.x0,m.x1,x); const k = w*(m.katamuki*b-m.oku-.030*horiNow-mix(m.kado,m.kado1,marumenNow)*smooth(m.k0,m.k1,x)-m.gashira*Math.exp(-(((x-m.gx)/m.gw)**2))), a = y > -.29 && y < .5 ? horiNow*C('nebu',y)*Math.exp(-((x/.30)**4)) : 0; z += a > 1e-5 ? -smax(-k,a,a*.8) : k } // 目は鼻の付け根より奥へ。目頭をいちばん深く、まん中は丸く前へ (眼球を包む)
   return z }
+
+// 髪を顔に沿わせるための奥行き。鼻や目のくぼみを半分だけ拾う。顔のふちより外は こめかみに沿って後ろへ回りこむ。あごの細りは追わない (g = 顔からのすきま)
+export const hadaZ = (x,y0,g) => { x = Math.abs(x); const y = clamp(y0,-.56,.95), w = C('yoko',y), zw = C('yokoZ',y), zc = C('mannaka',y), f = u => zw+(zc-zw)*Math.sqrt(Math.max(0,1-Math.pow(u,mix(C('marumi',y),C('marumi1',y),marumenNow)))); if (x < w) return mix(f(x/w),men(x,y),.42*smooth(1,.9,x/w)*smooth(.06,.34,x))+g; const e = x-w; return e < g ? zw+Math.sqrt(g*g-e*e) : zw-.24*(1-Math.exp(-5*(e-g))) }
 
 // ---- 並べる道具 ----
 const P2 = (a,b,t) => a.map((v,i) => mix(v,b[i],t))
@@ -57,11 +64,11 @@ const yW = y => [C('yoko',y),y]
 const V3 = ([x,y],dz = 0) => [x,y,men(x,y)+dz]
 
 export const MABUTA = { // 目のふち (目の中心からの位置): 0 = 目頭の上、5 = 目じりの上、6 = 目じり、7 = 目じりの下、12 = 目頭の下、13 = 目頭
-  e0:[[-.200,.074],[-.130,.130],[-.040,.156],[.058,.154],[.152,.122],[.226,.062],[.264,-.012],[.228,-.086],[.152,-.137],[.060,-.162],[-.035,-.165],[-.125,-.143],[-.200,-.094],[-.236,-.018]],
-  e2:[[-.300,.205],[-.185,.268],[-.050,.300],[.085,.292],[.200,.245],[.288,.150],[.318,.010],[.285,-.165],[.200,-.240],[.080,-.278],[-.050,-.283],[-.180,-.262],[-.300,-.212],[-.322,-.010]] }
+  e0:[[-.200,.074],[-.130,.130],[-.040,.156],[.058,.154],[.154,.124],[.230,.074],[.278,.010],[.236,-.078],[.156,-.135],[.060,-.162],[-.035,-.165],[-.125,-.143],[-.200,-.094],[-.236,-.018]],
+  e2:[[-.300,.205],[-.185,.268],[-.050,.300],[.085,.292],[.200,.245],[.290,.156],[.330,.012],[.288,-.165],[.200,-.240],[.080,-.278],[-.050,-.283],[-.180,-.262],[-.300,-.212],[-.322,-.010]] }
 
 const E0 = MABUTA.e0.map(p => [...p])
-export const tsukuru = (o = {}) => { kyuSet(o.kyu ?? 1); saisho(); const ot = o.otona ?? .5; maruMi = o.maru ?? .75*(1-ot) // otona: 0 = お手本寄りの丸い顔、1 = 三面図寄りの大人っぽい顔 (頬から下が細く、目が横長)
+export const tsukuru = (o = {}) => { kyuSet(o.kyu ?? 1); saisho(); horiNow = o.hori ?? 1; marumenNow = clamp(o.marumen ?? 1); const ot = o.otona ?? .5; maruMi = o.maru ?? .75*(1-ot) // otona: 0 = お手本寄りの丸い顔、1 = 三面図寄りの大人っぽい顔 (頬から下が細く、目が横長)
   MABUTA.e0 = E0.map(([x,y]) => [x*(1+.03*ot),y*(1-(y > 0 ? .20 : .10)*ot)])
   const V = [], Q = [], B = [], key = new Map(), tag = [] // 半分だけ作る
   const id = (p,t) => { if (Math.abs(p[0]) < 1e-6) p = [0,p[1],p[2]]; const k = p.map(v => Math.round(v*2e4)).join(); if (!key.has(k)) { key.set(k,V.length); V.push(p); tag.push(new Set()) } const i = key.get(k); if (t) tag[i].add(t); return i }
@@ -86,8 +93,8 @@ export const tsukuru = (o = {}) => { kyuSet(o.kyu ?? 1); saisho(); const ot = o.
   const hoho = narasu(coons(soto,wa3,hs,[[0,-1],[0,-.925],[0,-.855],[0,-.788]]),30); men4(ue(hoho),'hoho')
   // 口
   const m2 = [hana[3][0],hana[3][1],...wa3], ang = i => i/13*Math.PI, kuchi = (rx,ry,dy = 0) => Array.from({ length:14 },(_,i) => { const s = Math.sin(ang(i)), c = Math.cos(ang(i)), x = rx*Math.pow(s,.8); return [i%13 ? x : 0,ky+dy+ry*c+.020*(x/kw)**2*Math.min(1,kw/rx)] })
-  const m1 = kuchi(kw+.045,.052), m0 = kuchi(kw,.0045), mi = kuchi(kw*.94,.004)
-  const mR = [m2.map(p => V3(p)),m2.map((p,i) => V3(P2(p,m1[i],.55))),m1.map(p => V3(p,.004)),m0.map(p => V3(p,-.006)),mi.map(p => V3(p,-.07))]; men4(mR,'kuchi')
+  const m1 = kuchi(kw+.045,.052), m0 = kuchi(kw,.0012), mi = kuchi(kw*.94,.0010)
+  const mR = [m2.map(p => V3(p)),m2.map((p,i) => V3(P2(p,m1[i],.55))),m1.map(p => V3(p,.004)),m0.map(p => V3(p,-.002)),mi.map(p => V3(p,-.07))]; men4(mR,'kuchi')
   // 横がわ: 輪郭 → あごの線・耳の前
   const Wz = W.map((p,i) => i < 11 ? [p[0],p[1],men(p[0],p[1])] : [0,-1,men(0,-1)]), A = K.ago
   const J = [[.93,1.00,-.10],[.94,.80,-.12],[.935,.60,-.12],[.915,.40,-.10],[.875,.20,-.05],[.84,.02,-.01],A[1],A[2],A[3],A[4],A[5],A[7]]
@@ -106,8 +113,8 @@ export const tsukuru = (o = {}) => { kyuSet(o.kyu ?? 1); saisho(); const ot = o.
   return { V, Q, B } }
 
 // 目の玉の面: まん中はほぼ正面向き、外がわだけ強く回りこむ (真横でもひとみが見え、見上げ・見下ろしで傾かない)。まぶたの裏に すき間 suki で収まる奥行きを自動で決める
-export const TAMA = { yoko:-.13, uchi:1.2, soto:4.4, tate:.55, katamuki:.10, suki:.040 }
-export const meTama = () => { const t = TAMA, f = (a,b) => t.yoko*a-(a > 0 ? t.soto : t.uchi)*a*a-t.tate*b*b+t.katamuki*b; let zc = 9; for (let i=-24; i<=26; i++) for (let j=-16; j<=16; j++) { const a = i*.01, b = j*.01; if ((a/.27)**2+(b/.17)**2 < 1) zc = Math.min(zc,men(a+KATA.me.x,b+KATA.me.y)-f(a,b)) } zc -= t.suki; const z = (a,b) => zc+f(a,b); return { zc, z, shiro:(a,b) => { const h = men(a+KATA.me.x,b+KATA.me.y)-.030, e = z(a,b)-.012; return Math.min(h,e+(h-e)*smooth(.168,.223,Math.abs(a+.01))) } } } // shiro = 白目。目頭・目じりでは皮ふのすぐ裏へ寄せる (すきまから頭の中が見えない)
+export const TAMA = { yoko:-.13, yoko1:-.26, soto1:3.9, uchi:1.2, soto:4.4, tate:.55, katamuki:.10, suki:.040 }
+export const meTama = () => { const t = { ...TAMA, yoko:mix(TAMA.yoko,TAMA.yoko1,marumenNow), soto:mix(TAMA.soto,TAMA.soto1,marumenNow) }, f = (a,b) => t.yoko*a-(a > 0 ? t.soto : t.uchi)*a*a-t.tate*b*b+t.katamuki*b; let zc = 9; for (let i=-24; i<=26; i++) for (let j=-16; j<=16; j++) { const a = i*.01, b = j*.01; if ((a/.27)**2+(b/.17)**2 < 1) zc = Math.min(zc,men(a+KATA.me.x,b+KATA.me.y)-f(a,b)) } zc -= t.suki; const z = (a,b) => zc+f(a,b); return { zc, z, shiro:(a,b) => { const h = men(a+KATA.me.x,b+KATA.me.y)-mix(.030,.023,marumenNow*smooth(.05,.20,a)), e = z(a,b)-.012; return Math.min(h,e+(h-e)*smooth(.168,.223,Math.abs(a+.01))*(a < 0 ? mix(1,.45,marumenNow) : 1)) } } } // shiro = 白目。目頭・目じりでは皮ふのすぐ裏へ寄せる (すきまから頭の中が見えない)
 
 // ---- 半分 → 左右 ----
 export const awaseru = ({ V,Q,B }) => { const n = V.length, R = V.map(p => p[0]), v = V.map(p => [...p]), m = Array(n); V.forEach((p,i) => { if (p[0] === 0) m[i] = i; else { m[i] = v.length; v.push([-p[0],p[1],p[2]]) } }); return { V:v, Q:[...Q,...Q.map(q => q.map(i => m[i]).reverse())], B:[...B,...B] } }
