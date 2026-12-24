@@ -3,6 +3,8 @@
 ブラウザで回して、歩かせて、メッシュと骨まで見られる 3D キャラクターです。
 https://plarailpapa.github.io/deepseek-chan/
 
+1 から作り直している途中の顔と髪: https://plarailpapa.github.io/deepseek-chan/kao2/
+
 個人の趣味で作ったファン作品です。DeepSeek 社の公式の作品ではありません。
 
 ## 作者と利用条件
