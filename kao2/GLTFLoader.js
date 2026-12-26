@@ -65,8 +65,8 @@ import {
 	SRGBColorSpace,
 	InstancedBufferAttribute
 } from 'three';
-import { toTrianglesDrawMode } from './BufferGeometryUtils.js?v=20261226e';
-import { clone } from './SkeletonUtils.js?v=20261226e';
+import { toTrianglesDrawMode } from './BufferGeometryUtils.js?v=20261226f';
+import { clone } from './SkeletonUtils.js?v=20261226f';
 
 /**
  * A loader for the glTF 2.0 format.
