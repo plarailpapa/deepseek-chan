@@ -2,10 +2,10 @@
 // 塗りは VRチャットの塗りの道具 (lilToon) にもある物だけ: 絵・影 1 段と境目の色・ふちの色・裏返しの輪郭線
 import * as T from 'three'
 import { OrbitControls } from '../OrbitControls.js'
-import { GLTFLoader } from './GLTFLoader.js?v=20261226f'
+import { GLTFLoader } from './GLTFLoader.js?v=20261226g'
 const canvas = document.getElementById('c'), r = new T.WebGLRenderer({ canvas, antialias:true, alpha:true }), scene = new T.Scene(); r.debug.onShaderError = () => dame(); canvas.addEventListener('webglcontextlost',() => dame('表示が止まりました。ページを開き直してください。')); canvas.addEventListener('webglcontextrestored',() => { window.shippai = false; document.getElementById('y').hidden = true }); r.setPixelRatio(Math.min(2,devicePixelRatio));
 const cam = new T.PerspectiveCamera(16,1,.5,60), ort = new T.OrthographicCamera(-1,1,1,-1,.1,40)
-const kao = (await new GLTFLoader().loadAsync('./atama.glb?v=20261226f')).scene, M = {}; scene.add(kao); kao.traverse(o => { if (o.isMesh) M[o.material.name] = o })
+const kao = (await new GLTFLoader().loadAsync('./atama.glb?v=20261226g')).scene, M = {}; scene.add(kao); kao.traverse(o => { if (o.isMesh) M[o.material.name] = o })
 const ZEN = !!window.ZENSHIN, karada = ZEN && (await new GLTFLoader().loadAsync('./k4-karada.glb')).scene
 const v3 = h => { const v = parseInt(h.slice(1),16); return new T.Vector3((v>>16)/255,(v>>8&255)/255,(v&255)/255) }, SST = 'float sst(float a,float b,float x){ float t = clamp((x-a)/(b-a),0.,1.); return t*t*(3.-2.*t); } ', MORPH = '#include <morphtarget_pars_vertex>\n', ICHI = '\n#include <begin_vertex>\n#include <morphtarget_vertex>\n'
 const e = m => { const t = m.material.map; t.colorSpace = T.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t }, uL = { value:new T.Vector3(-.3,.5,.8).normalize() }
