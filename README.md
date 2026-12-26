@@ -5,6 +5,8 @@ https://plarailpapa.github.io/deepseek-chan/
 
 1 から作り直している途中の頭 (顔・髪・耳・フリル): https://plarailpapa.github.io/deepseek-chan/kao2/
 
+1 から作り直している途中の、動く全身: https://plarailpapa.github.io/deepseek-chan/zenshin/
+
 個人の趣味で作ったファン作品です。DeepSeek 社の公式の作品ではありません。
 
 ## 作者と利用条件
