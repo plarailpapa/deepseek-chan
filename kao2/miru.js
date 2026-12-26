@@ -2,10 +2,10 @@
 // 塗りは VRチャットの塗りの道具 (lilToon) にもある物だけ: 絵・影 1 段と境目の色・ふちの色・裏返しの輪郭線
 import * as T from 'three'
 import { OrbitControls } from '../OrbitControls.js'
-import { GLTFLoader } from './GLTFLoader.js?v=20261226c'
+import { GLTFLoader } from './GLTFLoader.js?v=20261226d'
 const canvas = document.getElementById('c'), r = new T.WebGLRenderer({ canvas, antialias:true, alpha:true }), scene = new T.Scene(); r.debug.onShaderError = () => dame(); canvas.addEventListener('webglcontextlost',() => dame('表示が止まりました。ページを開き直してください。')); canvas.addEventListener('webglcontextrestored',() => { window.shippai = false; document.getElementById('y').hidden = true }); r.setPixelRatio(Math.min(2,devicePixelRatio));
 const cam = new T.PerspectiveCamera(16,1,.5,60), ort = new T.OrthographicCamera(-1,1,1,-1,.1,40)
-const kao = (await new GLTFLoader().loadAsync('./atama.glb?v=20261226c')).scene, M = {}; scene.add(kao); kao.traverse(o => { if (o.isMesh) M[o.material.name] = o })
+const kao = (await new GLTFLoader().loadAsync('./atama.glb?v=20261226d')).scene, M = {}; scene.add(kao); kao.traverse(o => { if (o.isMesh) M[o.material.name] = o })
 const v3 = h => { const v = parseInt(h.slice(1),16); return new T.Vector3((v>>16)/255,(v>>8&255)/255,(v&255)/255) }, SST = 'float sst(float a,float b,float x){ float t = clamp((x-a)/(b-a),0.,1.); return t*t*(3.-2.*t); } ', MORPH = '#include <morphtarget_pars_vertex>\n', ICHI = '\n#include <begin_vertex>\n#include <morphtarget_vertex>\n'
 const e = m => { const t = m.material.map; t.colorSpace = T.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t }, uL = { value:new T.Vector3(-.3,.5,.8).normalize() }
 const iroM = new T.ShaderMaterial({ uniforms:{ uE:{ value:e(M.hada) }, uL, uKage:{ value:v3('#f6cbd8').divide(v3('#fff0f3')) }, uSakai:{ value:v3('#f7b4c4').divide(v3('#fff0f3')) }, uFuchi:{ value:v3('#fee3ea').divide(v3('#fff0f3')) } }, vertexShader:MORPH+'varying vec3 n,g,v; varying vec2 u; void main(){ '+ICHI+'u = uv; n = normal; g = normalMatrix*normal; vec4 p = modelViewMatrix*vec4(transformed,1.); v = projectionMatrix[3][3] > .5 ? vec3(0.,0.,1.) : -p.xyz; gl_Position = projectionMatrix*p; }',
